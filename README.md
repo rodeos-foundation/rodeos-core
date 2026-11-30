@@ -131,3 +131,100 @@ RodeOS is being developed as an open-source infrastructure for the biological re
 Early development - architecture, DeepLabCut integration, Unreal Engine 5.9 simulation build, and live marker polling proof-of-concept phase.
 
 **RodeOS Foundation** - Building the infrastructure for reproducible biological simulation.
+
+## AMBER Reference Package: Upload Tutorial
+
+RodeOS Camembert supports uploading an AMBER reference package for the 33-keypoint rodent calibration workflow.
+
+The ready-to-use example is `examples/amber-reference-v1.zip`.
+
+### 1. Package structure
+
+The ZIP must contain these six files at its root, without an enclosing folder:
+
+```text
+amber-reference-v1.zip
+├── manifest.json
+├── top.jpg
+├── front.jpg
+├── back.jpg
+├── left.jpg
+└── right.jpg
+```
+
+The manifest must define exactly 33 keypoints and all five views:
+
+```json
+{
+  "name": "Adult rat reference set v1",
+  "description": "AMBER 33-keypoint reference images",
+  "keypoint_count": 33,
+  "views": {
+    "top": "top.jpg",
+    "front": "front.jpg",
+    "back": "back.jpg",
+    "left": "left.jpg",
+    "right": "right.jpg"
+  }
+}
+```
+
+Filenames must match the archive entries exactly.
+
+### 2. Inspect the example
+
+From the repository root:
+
+```bash
+unzip -t examples/amber-reference-v1.zip
+unzip -l examples/amber-reference-v1.zip
+unzip -p examples/amber-reference-v1.zip manifest.json
+```
+
+### 3. Start Camembert
+
+Follow `apps/rodeos-camembert-v1/README-INSTALL.txt`.
+
+The local services should be available at:
+
+- Backend: `http://127.0.0.1:8001`
+- Dashboard: `http://127.0.0.1:5173`
+
+Keep both services running.
+
+### 4. Upload the package
+
+Enter your local API key in Git Bash:
+
+```bash
+read -rsp "Enter RODEOS_API_KEY: " RODEOS_API_KEY
+printf '\n'
+```
+
+Upload the ZIP:
+
+```bash
+curl --fail-with-body -X POST \
+  "http://127.0.0.1:8001/api/v1/calibration/reference-packages/upload?filename=amber-reference-v1.zip" \
+  -H "Content-Type: application/zip" \
+  -H "X-API-Key: ${RODEOS_API_KEY}" \
+  --data-binary "@examples/amber-reference-v1.zip"
+```
+
+Clear the key from the shell:
+
+```bash
+unset RODEOS_API_KEY
+```
+
+### 5. Verify the upload
+
+Open `http://127.0.0.1:5173`, navigate to **Agents → Calibration**, and verify:
+
+- Package name: `Adult rat reference set v1`
+- Keypoint count: 33
+- Views: top, front, back, left, right
+
+### 6. Runtime limitation
+
+Uploading registers the reference package. It does not execute the genetic algorithm or train a landmark detector. Actual calibration requires the calibration worker and simulation evaluator to be connected and available.
