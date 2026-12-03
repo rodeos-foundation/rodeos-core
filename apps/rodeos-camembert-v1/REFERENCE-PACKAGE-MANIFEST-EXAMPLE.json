@@ -1,0 +1,12 @@
+{
+  "name": "Adult rat reference set v1",
+  "description": "AMBER reference keypoints across top, front, back and side views",
+  "keypoint_count": 33,
+  "views": {
+    "top": "top.jpg",
+    "front": "front.jpg",
+    "back": "back.jpg",
+    "left": "left.jpg",
+    "right": "right.jpg"
+  }
+}

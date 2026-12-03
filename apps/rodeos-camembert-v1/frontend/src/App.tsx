@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Boxes,
+  Bot,
   ChevronRight,
   ClipboardList,
   FlaskConical,
@@ -17,6 +18,8 @@ import {
   ShieldCheck,
   ShieldAlert,
 } from 'lucide-react';
+import AgentsPage from './AgentsPage';
+import './agents-workspace.css';
 
 type Finding = {
   id: string;
@@ -62,6 +65,7 @@ const modules = [
   ['Arguments', ClipboardList],
   ['Flows', GitBranch],
   ['Simulation', Boxes],
+  ['Agents', Bot],
 ] as const;
 
 function App() {
@@ -199,197 +203,209 @@ function App() {
               <h1>
                 {active === 'Overview'
                   ? 'Research overview'
-                  : active}
+                  : active === 'Agents'
+                    ? 'Agent management'
+                    : active}
               </h1>
 
               <p>
                 {active === 'Overview'
                   ? 'A unified workspace for experiments, evidence, simulation and decisions.'
-                  : 'RodeOS operational workspace'}
+                  : active === 'Agents'
+                    ? 'Manage local and hosted agents, models and calibration workflows.'
+                    : 'RodeOS operational workspace'}
               </p>
             </div>
 
-            <button
-              className="primary-btn"
-              onClick={() => setShowAdd(true)}
-            >
-              <Plus size={16} /> New record
-            </button>
+            {active !== 'Agents' && (
+              <button
+                className="primary-btn"
+                onClick={() => setShowAdd(true)}
+              >
+                <Plus size={16} /> New record
+              </button>
+            )}
           </div>
 
-          {error && (
-            <div className="error-banner">
-              <AlertTriangle size={18} />
-              <div>
-                <b>Backend connection unavailable</b>
-                <p>
-                  {error} Start the Python backend at 127.0.0.1:8001.
-                </p>
-              </div>
-              <button onClick={load}>Retry</button>
-            </div>
-          )}
-
-          <section className={`security-panel ${status}`}>
-            <div className="security-icon">
-              {status === 'pass' ? (
-                <ShieldCheck />
-              ) : status === 'blocked' ? (
-                <ShieldAlert />
-              ) : (
-                <AlertTriangle />
+          {active === 'Agents' ? (
+            <AgentsPage api={API} />
+          ) : (
+            <>
+              {error && (
+                <div className="error-banner">
+                  <AlertTriangle size={18} />
+                  <div>
+                    <b>Backend connection unavailable</b>
+                    <p>
+                      {error} Start the Python backend at 127.0.0.1:8001.
+                    </p>
+                  </div>
+                  <button onClick={load}>Retry</button>
+                </div>
               )}
-            </div>
 
-            <div className="security-copy">
-              <div className="security-title">
-                Startup Security Check
-                <span className={`status-chip ${status}`}>
-                  {loading ? 'CHECKING' : status.toUpperCase()}
-                </span>
-              </div>
+              <section className={`security-panel ${status}`}>
+                <div className="security-icon">
+                  {status === 'pass' ? (
+                    <ShieldCheck />
+                  ) : status === 'blocked' ? (
+                    <ShieldAlert />
+                  ) : (
+                    <AlertTriangle />
+                  )}
+                </div>
 
-              <p>
-                {security
-                  ? `Last checked ${new Date(
-                      security.checked_at
-                    ).toLocaleString()} · ${security.findings.length} checks reported`
-                  : 'Security status has not been retrieved. The dashboard will not assume the system is secure.'}
-              </p>
-            </div>
-
-            <button className="subtle-btn" onClick={load}>
-              <RefreshCw size={14} /> Recheck
-            </button>
-          </section>
-
-          {security && (
-            <section className="findings-grid">
-              {security.findings.map(f => (
-                <div className="finding" key={f.id}>
-                  <div className="finding-top">
-                    <span className={`finding-dot ${f.status}`} />
-                    <span>{f.id}</span>
-                    <span className={`severity ${f.severity}`}>
-                      {f.severity}
+                <div className="security-copy">
+                  <div className="security-title">
+                    Startup Security Check
+                    <span className={`status-chip ${status}`}>
+                      {loading ? 'CHECKING' : status.toUpperCase()}
                     </span>
                   </div>
 
-                  <b>{f.title}</b>
-                  <p>{f.detail}</p>
-
-                  {f.status !== 'pass' && (
-                    <small>{f.recommendation}</small>
-                  )}
+                  <p>
+                    {security
+                      ? `Last checked ${new Date(
+                          security.checked_at
+                        ).toLocaleString()} · ${security.findings.length} checks reported`
+                      : 'Security status has not been retrieved. The dashboard will not assume the system is secure.'}
+                  </p>
                 </div>
-              ))}
-            </section>
-          )}
 
-          <div className="section-head">
-            <div>
-              <h2>Operational modules</h2>
-              <p>Core objects and orchestration layers.</p>
-            </div>
-          </div>
+                <button className="subtle-btn" onClick={load}>
+                  <RefreshCw size={14} /> Recheck
+                </button>
+              </section>
 
-          <div className="metrics-grid">
-            {[
-              ['Assays', counts.assays, FlaskConical],
-              ['Observations', counts.observations, Microscope],
-              ['Arguments', counts.arguments, ClipboardList],
-              ['Flows', counts.flows, GitBranch],
-            ].map(([label, value, Icon]: any) => (
-              <div className="metric-card" key={label}>
-                <div className="metric-icon">
-                  <Icon size={18} />
-                </div>
-                <span>{label}</span>
-                <strong>{value}</strong>
-                <small>Stored records</small>
-              </div>
-            ))}
-          </div>
-
-          <div className="section-head">
-            <div>
-              <h2>Recent records</h2>
-              <p>
-                Latest items saved in the local RodeOS database.
-              </p>
-            </div>
-          </div>
-
-          <div className="table-card">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Type</th>
-                  <th>Biological space</th>
-                  <th>Created</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {records.length ? (
-                  records.slice(0, 8).map(r => (
-                    <tr key={r.id}>
-                      <td>
-                        <b>{r.name}</b>
-                        <small>{r.description}</small>
-                      </td>
-                      <td>
-                        <span className="type-tag">
-                          {r.category}
+              {security && (
+                <section className="findings-grid">
+                  {security.findings.map(f => (
+                    <div className="finding" key={f.id}>
+                      <div className="finding-top">
+                        <span className={`finding-dot ${f.status}`} />
+                        <span>{f.id}</span>
+                        <span className={`severity ${f.severity}`}>
+                          {f.severity}
                         </span>
-                      </td>
-                      <td>
-                        {r.biological_space.replaceAll('_', ' ')}
-                      </td>
-                      <td>
-                        {new Date(r.created_at).toLocaleDateString()}
-                      </td>
+                      </div>
+
+                      <b>{f.title}</b>
+                      <p>{f.detail}</p>
+
+                      {f.status !== 'pass' && (
+                        <small>{f.recommendation}</small>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              <div className="section-head">
+                <div>
+                  <h2>Operational modules</h2>
+                  <p>Core objects and orchestration layers.</p>
+                </div>
+              </div>
+
+              <div className="metrics-grid">
+                {[
+                  ['Assays', counts.assays, FlaskConical],
+                  ['Observations', counts.observations, Microscope],
+                  ['Arguments', counts.arguments, ClipboardList],
+                  ['Flows', counts.flows, GitBranch],
+                ].map(([label, value, Icon]: any) => (
+                  <div className="metric-card" key={label}>
+                    <div className="metric-icon">
+                      <Icon size={18} />
+                    </div>
+                    <span>{label}</span>
+                    <strong>{value}</strong>
+                    <small>Stored records</small>
+                  </div>
+                ))}
+              </div>
+
+              <div className="section-head">
+                <div>
+                  <h2>Recent records</h2>
+                  <p>
+                    Latest items saved in the local RodeOS database.
+                  </p>
+                </div>
+              </div>
+
+              <div className="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Biological space</th>
+                      <th>Created</th>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={4} className="empty">
-                      {loading
-                        ? 'Loading records…'
-                        : 'No records yet. Create your first assay, observation, argument or flow.'}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
 
-          <div className="bottom-grid">
-            <div className="info-card">
-              <div className="info-icon">
-                <Boxes />
+                  <tbody>
+                    {records.length ? (
+                      records.slice(0, 8).map(r => (
+                        <tr key={r.id}>
+                          <td>
+                            <b>{r.name}</b>
+                            <small>{r.description}</small>
+                          </td>
+                          <td>
+                            <span className="type-tag">
+                              {r.category}
+                            </span>
+                          </td>
+                          <td>
+                            {r.biological_space.replace(/_/g, ' ')}
+                          </td>
+                          <td>
+                            {new Date(r.created_at).toLocaleDateString()}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="empty">
+                          {loading
+                            ? 'Loading records…'
+                            : 'No records yet. Create your first assay, observation, argument or flow.'}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
 
-              <div>
-                <h3>Unreal simulation bridge</h3>
-                <p>
-                  {system?.unreal?.message ||
-                    'Simulation bridge status is not available.'}
-                </p>
-                <span className="muted-tag">
-                  {system?.unreal?.connection || 'STATUS UNKNOWN'}
+              <div className="bottom-grid">
+                <div className="info-card">
+                  <div className="info-icon">
+                    <Boxes />
+                  </div>
+
+                  <div>
+                    <h3>Unreal simulation bridge</h3>
+                    <p>
+                      {system?.unreal?.message ||
+                        'Simulation bridge status is not available.'}
+                    </p>
+                    <span className="muted-tag">
+                      {system?.unreal?.connection || 'STATUS UNKNOWN'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <footer>
+                RODEOS CAMEMBERT V1
+                <span>
+                  Local-first · Research data remains in your environment
                 </span>
-              </div>
-            </div>
-          </div>
-
-          <footer>
-            RODEOS CAMEMBERT V1
-            <span>
-              Local-first · Research data remains in your environment
-            </span>
-          </footer>
+              </footer>
+            </>
+          )}
         </div>
       </main>
 
