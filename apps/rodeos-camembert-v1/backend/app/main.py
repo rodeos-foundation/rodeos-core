@@ -30,7 +30,7 @@ from .routers.genomes import (
     router as genomes_router,
     initialize_genome_tables,
 )
-
+from .registration import router as registration_router
 
 security_report = None
 
@@ -90,7 +90,7 @@ app.add_middleware(
 
 app.include_router(unreal_ws_router)
 app.include_router(genomes_router)
-
+app.include_router(registration_router)
 
 @app.get("/health")
 def health():
