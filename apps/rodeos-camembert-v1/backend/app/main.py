@@ -31,6 +31,7 @@ from .routers.genomes import (
     initialize_genome_tables,
 )
 from .registration import router as registration_router
+from .capture_orchestrator import router as capture_orchestrator_router
 
 security_report = None
 
@@ -91,6 +92,7 @@ app.add_middleware(
 app.include_router(unreal_ws_router)
 app.include_router(genomes_router)
 app.include_router(registration_router)
+app.include_router(capture_orchestrator_router)
 
 @app.get("/health")
 def health():

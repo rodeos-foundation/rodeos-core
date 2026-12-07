@@ -1,0 +1,480 @@
+{
+  "status": "unregistered",
+  "evaluation_mode": "anonymous_visual",
+  "approved_configuration": {
+    "source": "predefined_rodeos_default",
+    "live_approval": false,
+    "status": "predefined_default",
+    "marker_count": 33
+  },
+  "registration": {
+    "reliable": false,
+    "confidence_pct": 0.0,
+    "confidence_is_heuristic": true,
+    "method": "orb_ransac_similarity",
+    "scale": null,
+    "rotation_deg": null,
+    "translation_px": null,
+    "diagnostics": {
+      "method": "orb_ransac_similarity",
+      "ground_truth_source": "heuristic_fallback",
+      "confidence_is_heuristic": true,
+      "orb_keypoints_ref": 1208,
+      "orb_keypoints_comp": 906,
+      "accepted_matches": 7,
+      "ransac_inliers": 0,
+      "inlier_ratio": 0.0,
+      "src_spread": 0.0,
+      "dst_spread": 0.0,
+      "anatomy_iou": 0.0,
+      "reprojection_error_px": null
+    }
+  },
+  "anatomy": {
+    "segmentation_reliable": true,
+    "confidence_is_heuristic": true,
+    "structural_similarity_pct": null,
+    "valid_overlap_pct": null,
+    "image_coverage_pct": null,
+    "anatomy_iou_pct": null,
+    "diagnostics": {
+      "reference": {
+        "method": "heuristic_bg_morph_cc",
+        "ground_truth_source": "heuristic_fallback",
+        "confidence_is_heuristic": true,
+        "anatomy_area_fraction": 0.1114,
+        "bbox_fill_ratio": 0.4149,
+        "bbox_aspect_ratio": 0.4,
+        "max_component_gap_norm": 0.0,
+        "kept_components": 1,
+        "total_fg_components": 2,
+        "checks": {
+          "area_in_plausible_range": true,
+          "not_over_segmented": true,
+          "bbox_plausible": true,
+          "shape_aspect_plausible": true,
+          "component_continuity_plausible": true,
+          "avoids_excluded_border": true,
+          "reasonable_component_count": true
+        }
+      },
+      "comparison": {
+        "method": "heuristic_bg_morph_cc",
+        "ground_truth_source": "heuristic_fallback",
+        "confidence_is_heuristic": true,
+        "anatomy_area_fraction": 0.4279,
+        "bbox_fill_ratio": 0.9208,
+        "bbox_aspect_ratio": 1.56,
+        "max_component_gap_norm": 0.0,
+        "kept_components": 1,
+        "total_fg_components": 2,
+        "checks": {
+          "area_in_plausible_range": true,
+          "not_over_segmented": true,
+          "bbox_plausible": true,
+          "shape_aspect_plausible": true,
+          "component_continuity_plausible": true,
+          "avoids_excluded_border": true,
+          "reasonable_component_count": true
+        }
+      }
+    }
+  },
+  "landmarks": {
+    "expected_count": 33,
+    "detected_count": 17,
+    "reference_detected": 0,
+    "comparison_detected": 17,
+    "identity_matched_count": null,
+    "within_tolerance_count": null,
+    "matched": null,
+    "missing": null,
+    "additional": null,
+    "additional_detection_count": 0,
+    "position_agreement_pct": null,
+    "marker_detection_completeness_pct": null,
+    "marker_position_accuracy_pct": null,
+    "mean_error_px": null,
+    "mean_error_normalized": null,
+    "details": {
+      "mode": "anonymous_visual",
+      "reference_manifest_supplied": false,
+      "comparison_manifest_supplied": false,
+      "reference_counts": {
+        "manifest_supplied": false,
+        "manifest_empty": false,
+        "manifest_present_count": 0,
+        "in_bounds_manifest_count": 0,
+        "out_of_bounds_manifest_count": 0,
+        "visually_confirmed_count": 0,
+        "unconfirmed_manifest_count": 0,
+        "unassigned_visual_detection_count": 0,
+        "raw_green_dots_detected": 0
+      },
+      "comparison_counts": {
+        "manifest_supplied": false,
+        "manifest_empty": false,
+        "manifest_present_count": 0,
+        "in_bounds_manifest_count": 0,
+        "out_of_bounds_manifest_count": 0,
+        "visually_confirmed_count": 17,
+        "unconfirmed_manifest_count": 0,
+        "unassigned_visual_detection_count": 0,
+        "raw_green_dots_detected": 17
+      },
+      "reference_confirmed_landmarks": [],
+      "reference_unconfirmed_manifest_landmarks": [],
+      "reference_unassigned_visual_detections": [],
+      "comparison_confirmed_landmarks": [
+        {
+          "id": "anon_00",
+          "x": 480.8369565217391,
+          "y": 211.93478260869566,
+          "area": 184.0,
+          "circularity": 0.9021,
+          "confidence": 0.8904,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            480.837,
+            211.935
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_01",
+          "x": 513.8958880139982,
+          "y": 219.93350831146105,
+          "area": 190.5,
+          "circularity": 0.8839,
+          "confidence": 0.8748,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            513.896,
+            219.934
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_02",
+          "x": 449.1643323996265,
+          "y": 220.82446311858075,
+          "area": 178.5,
+          "circularity": 0.8957,
+          "confidence": 0.8921,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            449.164,
+            220.824
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_03",
+          "x": 509.32724107919927,
+          "y": 243.88859878154915,
+          "area": 191.5,
+          "circularity": 0.8885,
+          "confidence": 0.8766,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            509.327,
+            243.889
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_04",
+          "x": 459.4886363636364,
+          "y": 244.5028409090909,
+          "area": 176.0,
+          "circularity": 0.8629,
+          "confidence": 0.8761,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            459.489,
+            244.503
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_05",
+          "x": 538.0668316831683,
+          "y": 259.023102310231,
+          "area": 202.0,
+          "circularity": 0.8883,
+          "confidence": 0.8736,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            538.067,
+            259.023
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_06",
+          "x": 402.1921229586935,
+          "y": 260.5225744476465,
+          "area": 173.5,
+          "circularity": 0.9002,
+          "confidence": 0.8976,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            402.192,
+            260.523
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_07",
+          "x": 487.3239171374764,
+          "y": 278.22033898305085,
+          "area": 177.0,
+          "circularity": 0.8969,
+          "confidence": 0.8961,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            487.324,
+            278.22
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_08",
+          "x": 549.3624595469255,
+          "y": 306.69174757281553,
+          "area": 206.0,
+          "circularity": 0.8523,
+          "confidence": 0.8459,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            549.362,
+            306.692
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_09",
+          "x": 397.9619565217391,
+          "y": 308.0054347826087,
+          "area": 184.0,
+          "circularity": 0.9021,
+          "confidence": 0.8926,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            397.962,
+            308.005
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_10",
+          "x": 544.8382687927107,
+          "y": 350.37053910402426,
+          "area": 219.5,
+          "circularity": 0.8632,
+          "confidence": 0.8465,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            544.838,
+            350.371
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_11",
+          "x": 408.6317204301075,
+          "y": 351.60663082437276,
+          "area": 186.0,
+          "circularity": 0.8286,
+          "confidence": 0.8468,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            408.632,
+            351.607
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_12",
+          "x": 397.9391785150078,
+          "y": 387.00710900473933,
+          "area": 211.0,
+          "circularity": 0.8622,
+          "confidence": 0.8525,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            397.939,
+            387.007
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_13",
+          "x": 530.485,
+          "y": 393.625,
+          "area": 200.0,
+          "circularity": 0.8795,
+          "confidence": 0.866,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            530.485,
+            393.625
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_14",
+          "x": 423.5637755102041,
+          "y": 395.23639455782313,
+          "area": 196.0,
+          "circularity": 0.8619,
+          "confidence": 0.8574,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            423.564,
+            395.236
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_15",
+          "x": 518.6908602150538,
+          "y": 417.1568100358422,
+          "area": 186.0,
+          "circularity": 0.8828,
+          "confidence": 0.8777,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            518.691,
+            417.157
+          ],
+          "aligned_xy": null
+        },
+        {
+          "id": "anon_16",
+          "x": 434.55260831122894,
+          "y": 417.77011494252866,
+          "area": 188.5,
+          "circularity": 0.8746,
+          "confidence": 0.868,
+          "named": false,
+          "low_confidence": false,
+          "classification": "unassigned_visual_detection",
+          "manifest_landmark_present": false,
+          "visual_marker_confirmed": true,
+          "in_bounds": true,
+          "manifest_xy": null,
+          "detected_xy": [
+            434.553,
+            417.77
+          ],
+          "aligned_xy": null
+        }
+      ],
+      "comparison_unconfirmed_manifest_landmarks": [],
+      "comparison_unassigned_visual_detections": []
+    }
+  },
+  "overall_resemblance_pct": null,
+  "warnings": [
+    "comparison has no manifest; using anonymous green-dot detections.",
+    "Insufficient accepted feature matches (7 < 8)."
+  ],
+  "diagnostic_image": "comparison_debug.png"
+}
