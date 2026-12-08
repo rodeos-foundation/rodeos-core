@@ -146,6 +146,14 @@ export default function AgentsPage({ api }: { api: string }) {
       return;
     }
 
+    if (!apiKey.trim()) {
+      setUnrealError(
+        'Enter the local backend API key before sending to Unreal.'
+      );
+      setUnrealResult('');
+      return;
+    }
+
     setUnrealSending(true);
     setUnrealError('');
     setUnrealResult('');
@@ -158,6 +166,7 @@ export default function AgentsPage({ api }: { api: string }) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'X-API-Key': apiKey.trim(),
           },
           body: JSON.stringify({
             command: 'LOG_MESSAGE',

@@ -12,6 +12,7 @@ from .schemas import RecordCreate, AgentRunRequest
 from .security.startup_check import run_startup_check
 from .security.audit import write_audit
 from .auth import require_api_key
+
 from .services.agents import submit_agent_run
 from .services.unreal import unreal_status
 from .services.calibration import (
@@ -25,13 +26,22 @@ from .services.calibration import (
     list_calibration_runs,
     get_calibration_run,
 )
+from .services.marker_registration import (
+    initialize_marker_registration_tables,
+)
+
 from .ws_unreal import router as unreal_ws_router
 from .routers.genomes import (
     router as genomes_router,
     initialize_genome_tables,
 )
+from .routers.marker_registration import (
+    router as marker_registration_router,
+)
+
 from .registration import router as registration_router
 from .capture_orchestrator import router as capture_orchestrator_router
+
 
 security_report = None
 
@@ -50,6 +60,7 @@ async def lifespan(app: FastAPI):
     global security_report
 
     security_report = run_startup_check()
+
     write_audit(
         "startup_security_check",
         details=security_report.model_dump(mode="json"),
@@ -61,13 +72,26 @@ async def lifespan(app: FastAPI):
             "Inspect /api/v1/security/status after correcting configuration."
         )
 
+    # Initialize shared database.
     initialize()
+
+    # Initialize existing application tables.
     initialize_calibration_tables()
     initialize_genome_tables()
 
+    # Initialize persistent Bone-Marker registration tables.
+    initialize_marker_registration_tables()
+
     write_audit(
         "system_started",
-        details={"environment": settings.env},
+        details={
+            "environment": settings.env,
+            "modules": [
+                "calibration",
+                "calibration_genomes",
+                "marker_bone_registration",
+            ],
+        },
     )
 
     yield
@@ -81,6 +105,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.origins,
@@ -89,10 +114,21 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-API-Key"],
 )
 
+
+# ---------------------------------------------------------
+# ROUTERS
+# ---------------------------------------------------------
+
 app.include_router(unreal_ws_router)
 app.include_router(genomes_router)
 app.include_router(registration_router)
 app.include_router(capture_orchestrator_router)
+app.include_router(marker_registration_router)
+
+
+# ---------------------------------------------------------
+# HEALTH
+# ---------------------------------------------------------
 
 @app.get("/health")
 def health():
@@ -102,6 +138,10 @@ def health():
         "version": "1.1.0",
     }
 
+
+# ---------------------------------------------------------
+# SECURITY
+# ---------------------------------------------------------
 
 @app.get("/api/v1/security/status")
 def security_status():
@@ -130,6 +170,10 @@ def security_recheck():
     return security_report
 
 
+# ---------------------------------------------------------
+# SYSTEM STATUS
+# ---------------------------------------------------------
+
 @app.get("/api/v1/system")
 def system_status():
     return {
@@ -152,10 +196,15 @@ def system_status():
             "simulation",
             "agents",
             "calibration_genomes",
+            "marker_bone_registration",
         ],
         "unreal": unreal_status(),
     }
 
+
+# ---------------------------------------------------------
+# RECORDS
+# ---------------------------------------------------------
 
 @app.get("/api/v1/records")
 def get_records(
@@ -189,6 +238,10 @@ def post_record(item: RecordCreate):
     return record
 
 
+# ---------------------------------------------------------
+# AGENTS
+# ---------------------------------------------------------
+
 @app.get("/api/v1/agents")
 def get_agents():
     return agent_registry()
@@ -212,6 +265,10 @@ def run_agent(request: AgentRunRequest):
 
     return result
 
+
+# ---------------------------------------------------------
+# CALIBRATION REFERENCE PACKAGES
+# ---------------------------------------------------------
 
 @app.get("/api/v1/calibration/reference-packages")
 def get_reference_packages():
@@ -281,6 +338,10 @@ def get_reference_view(package_id: str, view: str):
     )
 
 
+# ---------------------------------------------------------
+# CALIBRATION RUNS
+# ---------------------------------------------------------
+
 @app.get("/api/v1/calibration/runs")
 def get_calibration_runs():
     return list_calibration_runs()
@@ -313,6 +374,10 @@ def get_calibration_run_detail(run_id: str):
     return get_calibration_run(run_id)
 
 
+# ---------------------------------------------------------
+# CALIBRATION RUNTIME
+# ---------------------------------------------------------
+
 @app.get("/api/v1/calibration/runtime")
 def calibration_runtime_status():
     unreal = unreal_status()
@@ -330,6 +395,10 @@ def calibration_runtime_status():
         ),
     }
 
+
+# ---------------------------------------------------------
+# SIMULATION
+# ---------------------------------------------------------
 
 @app.get("/api/v1/simulation/status")
 def simulation_status():
