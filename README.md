@@ -228,3 +228,11 @@ Open `http://127.0.0.1:5173`, navigate to **Agents → Calibration**, and verify
 ### 6. Runtime limitation
 
 Uploading registers the reference package. It does not execute the genetic algorithm or train a landmark detector. Actual calibration requires the calibration worker and simulation evaluator to be connected and available.
+
+## VectorWorld
+
+VectorWorld is integrated into `apps/rodeos-camembert-v1/backend` (`vectorworld/`, `vectorworld_runtime.py`, `routers/vectorworld.py`, `main.py`, and `tests/`).
+
+### Running Tests
+Run `pytest` from `apps/rodeos-camembert-v1/backend`.
+

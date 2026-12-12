@@ -35,6 +35,7 @@ from .routers.genomes import (
     router as genomes_router,
     initialize_genome_tables,
 )
+from .routers.vectorworld import router as vectorworld_router
 from .routers.marker_registration import (
     router as marker_registration_router,
 )
@@ -124,6 +125,7 @@ app.include_router(genomes_router)
 app.include_router(registration_router)
 app.include_router(capture_orchestrator_router)
 app.include_router(marker_registration_router)
+app.include_router(vectorworld_router)
 
 
 # ---------------------------------------------------------
