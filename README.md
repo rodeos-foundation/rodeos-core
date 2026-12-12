@@ -229,10 +229,53 @@ Open `http://127.0.0.1:5173`, navigate to **Agents → Calibration**, and verify
 
 Uploading registers the reference package. It does not execute the genetic algorithm or train a landmark detector. Actual calibration requires the calibration worker and simulation evaluator to be connected and available.
 
-## VectorWorld
+## VectorWorld: A Computational World Engine for RodeOS
 
-VectorWorld is integrated into `apps/rodeos-camembert-v1/backend` (`vectorworld/`, `vectorworld_runtime.py`, `routers/vectorworld.py`, `main.py`, and `tests/`).
+VectorWorld is a native computational engine within RodeOS. It provides a structured environment for representing entities, relationships, multidimensional states, and system dynamics as computational worlds.
 
+Rather than treating a simulation as a fixed sequence of predefined operations, VectorWorld provides a world model in which entities and their relationships can be represented and manipulated through explicit computational rules.
+
+### Core Concepts
+
+- **Entities** - Represent objects or components within a computational world, with associated vector-based features and state.
+- **Relations** - Define explicit connections between entities.
+- **Vector Layer** - Provides vector-based representations and operations for entities and their relationships.
+- **Lattice and Dynamics** - Introduces structured state spaces, transition rules, and computational gates.
+- **Reversible Kernel** - Executes forward state transitions and supports reverse operations.
+- **World Runtime** - Creates and manages individual computational worlds and coordinates their components.
+
+### Integration with RodeOS
+
+VectorWorld is exposed through the RodeOS backend as a native API capability. It is designed to work alongside RodeOS primitives, including Coordinators, Assays, Observations, Arguments, and Flows.
+
+This provides an architectural foundation for RodeOS agents and workflows to create computational worlds, add entities and relations, execute state transitions, and record observations.
+
+VectorWorld is an independent RodeOS capability and does not require any proprietary orchestration layer.
+
+### Computational Architecture
+
+VectorWorld currently brings together two complementary computational structures:
+
+1. **Entity and Interaction Model** - A vector-based representation of entities and their relationships.
+2. **Lattice and Reversible Dynamics** - A structured state-transition system with forward and reverse execution.
+
+These structures are currently implemented as distinct components. Their deeper mathematical coupling remains an area for further development and validation.
+
+### Current Implementation
+
+The initial integration includes:
+
+- VectorWorld engine modules.
+- World runtime and session management.
+- FastAPI endpoints for world creation, entity and relation management, and kernel execution.
+- Integration with the existing RodeOS application.
+- Unit tests covering engine components and runtime behavior.
+
+The current implementation establishes the computational infrastructure. It is not yet a biologically validated simulation model and does not claim that arbitrary biological systems can already be reproduced or predicted.
+
+### Long-Term Direction
+
+VectorWorld is intended to become a general computational substrate for RodeOS, enabling agents to construct, explore, modify, and evaluate structured worlds as part of reproducible research and simulation workflows.
 ### Running Tests
 Run `pytest` from `apps/rodeos-camembert-v1/backend`.
 
