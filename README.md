@@ -229,53 +229,156 @@ Open `http://127.0.0.1:5173`, navigate to **Agents → Calibration**, and verify
 
 Uploading registers the reference package. It does not execute the genetic algorithm or train a landmark detector. Actual calibration requires the calibration worker and simulation evaluator to be connected and available.
 
-## VectorWorld: A Computational World Engine for RodeOS
+## VectorWorld: An Evolving Computational World Engine
 
-VectorWorld is a native computational engine within RodeOS. It provides a structured environment for representing entities, relationships, multidimensional states, and system dynamics as computational worlds.
+VectorWorld is a native computational engine within RodeOS. It provides a framework for representing entities, relationships, multidimensional states, and system dynamics as computational worlds.
 
-Rather than treating a simulation as a fixed sequence of predefined operations, VectorWorld provides a world model in which entities and their relationships can be represented and manipulated through explicit computational rules.
+Its long-term objective is to enable agents to discover and evolve the mathematical structures governing relationships between entities, rather than relying on a permanently predefined relationship model.
+
+A VectorWorld can begin with a simple seed structure, such as two entities and an arbitrary connection. This initial structure is only a starting point. The architecture is intended to allow agents to propose, test, modify, and replace entities, relationships, and mathematical models as the world evolves.
 
 ### Core Concepts
 
-- **Entities** - Represent objects or components within a computational world, with associated vector-based features and state.
-- **Relations** - Define explicit connections between entities.
+- **Entities** - Objects or components within a computational world, represented through vector-based features and state.
+- **Relations** - Explicit connections between entities.
 - **Vector Layer** - Provides vector-based representations and operations for entities and their relationships.
-- **Lattice and Dynamics** - Introduces structured state spaces, transition rules, and computational gates.
+- **Lattice and Dynamics** - Structured state spaces, transition rules, and computational gates.
 - **Reversible Kernel** - Executes forward state transitions and supports reverse operations.
 - **World Runtime** - Creates and manages individual computational worlds and coordinates their components.
-
-### Integration with RodeOS
-
-VectorWorld is exposed through the RodeOS backend as a native API capability. It is designed to work alongside RodeOS primitives, including Coordinators, Assays, Observations, Arguments, and Flows.
-
-This provides an architectural foundation for RodeOS agents and workflows to create computational worlds, add entities and relations, execute state transitions, and record observations.
-
-VectorWorld is an independent RodeOS capability and does not require any proprietary orchestration layer.
+- **World Evolution** - Records structural changes and maintains versioned world snapshots.
+- **Hypotheses** - Represents candidate explanations, structures, or models that can be evaluated and evolved.
+- **Agent Experiments** - Provides isolated experimental environments for testing proposed changes.
+- **Experiment Comparison** - Compares experimental outcomes using explicitly defined metrics.
 
 ### Computational Architecture
 
-VectorWorld currently brings together two complementary computational structures:
+VectorWorld currently contains several complementary layers:
 
-1. **Entity and Interaction Model** - A vector-based representation of entities and their relationships.
-2. **Lattice and Reversible Dynamics** - A structured state-transition system with forward and reverse execution.
+1. **Vector and Entity Layer** - Represents entities and their explicit relationships.
+2. **Lattice and Reversible Dynamics** - Provides state transitions and forward/reverse kernel operations.
+3. **World Evolution Layer** - Maintains versioned snapshots and supports structural changes, including entity and relation creation, updates, and removal.
+4. **Hypothesis Layer** - Maintains hypotheses, their statuses, and associated evolution events.
+5. **Experiment Layer** - Creates isolated experiments from historical world snapshots.
+6. **Comparison Layer** - Evaluates and compares completed experiments against a baseline using defined metrics.
 
-These structures are currently implemented as distinct components. Their deeper mathematical coupling remains an area for further development and validation.
+These layers are deliberately separated. Structural evolution of a world and reversible execution of the computational kernel are different operations. Restoring an earlier world version is a history operation; it does not imply that every structural mutation has a mathematical inverse.
+
+### Evolution and Discovery Direction
+
+The central research direction is to make relationships emerge from the evolving structure and history of the world.
+
+Potential sources of information for discovering relationships include:
+
+- Entity vectors and their positions in the computational space.
+- Historical positions and state changes.
+- Previous and current relationships.
+- The histories of connected entities.
+- Patterns across multiple entities and their interactions.
+
+The system should not depend on a permanently hardcoded mapping between vector dimensions and relationship types. Agents should be able to propose alternative structures and candidate mathematical models.
+
+The intended evolution cycle is:
+
+1. Create an initial seed world.
+2. Observe its current state and historical record.
+3. Propose changes to entities, vectors, relationships, or mathematical rules.
+4. Generate candidate variations.
+5. Evaluate candidates in isolated experiments.
+6. Compare outcomes using explicit validation metrics.
+7. Preserve successful versions and their provenance.
+8. Repeat the process as new evidence becomes available.
+
+This is the intended direction, not a claim that the complete autonomous discovery cycle is already operational.
 
 ### Current Implementation
 
-The initial integration includes:
+The current Python implementation is located in:
 
-- VectorWorld engine modules.
-- World runtime and session management.
-- FastAPI endpoints for world creation, entity and relation management, and kernel execution.
-- Integration with the existing RodeOS application.
-- Unit tests covering engine components and runtime behavior.
+`apps/rodeos-camembert-v1/backend/vectorworld/`
 
-The current implementation establishes the computational infrastructure. It is not yet a biologically validated simulation model and does not claim that arbitrary biological systems can already be reproduced or predicted.
+The main modules include:
+
+- `state.py` - Core computational state.
+- `lattice.py` - Lattice representation.
+- `gates.py` - Computational gates.
+- `rule3.py` - Rule 3 implementation.
+- `engine.py` - Reversible kernel.
+- `vector_layer.py` - Vector entities and relations.
+- `evolution.py` - World snapshots, evolution events, and structural history.
+- `hypotheses.py` - Hypothesis definitions, registry, and status management.
+- `hypothesis_evolution.py` - Hypothesis evolution management.
+- `experiments.py` - Experiment results, isolated experiment execution, and sandbox.
+- `comparison.py` - Metric definitions, metric values, experiment comparisons, and comparison engine.
+
+The public API is exposed through the package's `vectorworld/__init__.py`.
+
+### Experiment Isolation and Comparison
+
+Experiments can be initialized from historical world snapshots. Each experiment operates on an isolated copy, allowing proposed changes to be tested without directly modifying the source world.
+
+The comparison engine supports:
+
+- Explicit metric definitions.
+- Higher-is-better, lower-is-better, and neutral metric directions.
+- Comparison of completed experiments from the same world and source version.
+- Difference calculations relative to a baseline experiment.
+
+The comparison layer does not impose a universal fitness function, automatically rank every candidate, or promote experimental results into the source world. These decisions require explicit validation policies and future orchestration.
+
+### RodeOS API Integration
+
+VectorWorld is exposed through the RodeOS backend as a native API capability.
+
+Current endpoints include:
+
+- `POST /api/v1/vectorworld/worlds` - Create a world.
+- `GET /api/v1/vectorworld/worlds/{world_id}` - Retrieve world information.
+- `POST /api/v1/vectorworld/worlds/{world_id}/entities` - Add an entity.
+- `POST /api/v1/vectorworld/worlds/{world_id}/relations` - Add a relation.
+- `POST /api/v1/vectorworld/worlds/{world_id}/kernel/step` - Execute a forward kernel step.
+- `POST /api/v1/vectorworld/worlds/{world_id}/kernel/reverse` - Execute a reverse kernel operation.
+
+World creation currently integrates with existing RodeOS Assays and supports the `preclinical_simulated` biological space.
+
+VectorWorld is an independent RodeOS capability. It does not require a proprietary orchestration layer.
+
+### Current Validation Status
+
+At this development checkpoint:
+
+- The full backend test suite passes: **57 tests passed**.
+- Tests cover the computational foundation, runtime, world evolution, hypothesis management, experiment isolation, comparison logic, and API integration.
+- Experiment isolation and comparison have dedicated unit and integration tests.
+
+The test suite validates the current software behavior. It does not establish that the underlying mathematical framework is complete or that the engine is already a biologically validated predictive model.
+
+### Current Limitations
+
+The following capabilities remain future development work:
+
+- Persistent storage of world sessions and evolution history.
+- Complete temporal histories for individual entities and relationships.
+- Autonomous discovery of mathematical relationships from vector and historical data.
+- Agent-driven generation and mutation of candidate mathematical models.
+- Genetic search and Coordinator orchestration across experiments.
+- Explicit validation and promotion policies for candidate world versions.
+- Deeper mathematical integration between the vector, relationship, and lattice layers.
+
+The current runtime uses process-local world sessions. In-memory state is not guaranteed to survive a backend restart.
 
 ### Long-Term Direction
 
-VectorWorld is intended to become a general computational substrate for RodeOS, enabling agents to construct, explore, modify, and evaluate structured worlds as part of reproducible research and simulation workflows.
-### Running Tests
-Run `pytest` from `apps/rodeos-camembert-v1/backend`.
+VectorWorld is intended to become a general evolving computational substrate for RodeOS.
 
+Its purpose is not simply to execute predefined simulations. It is to provide an environment in which agents can construct, explore, modify, test, and evolve computational worlds while preserving their history and experimental provenance.
+
+The initial world structure may be arbitrary. Its future structure should increasingly reflect what the system discovers through observation, experimentation, and validation.
+
+### Running Tests
+
+From the backend directory:
+
+```bat
+cd /d C:\Users\zaukt\Projects\rodeos\apps\rodeos-camembert-v1\backend
+.venv\Scripts\python.exe -m pytest -q
+```
