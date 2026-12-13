@@ -39,6 +39,9 @@ from .routers.vectorworld import router as vectorworld_router
 from .routers.marker_registration import (
     router as marker_registration_router,
 )
+from .routers.agent_runtime import (
+    router as agent_runtime_router,
+)
 
 from .registration import router as registration_router
 from .capture_orchestrator import router as capture_orchestrator_router
@@ -126,6 +129,7 @@ app.include_router(registration_router)
 app.include_router(capture_orchestrator_router)
 app.include_router(marker_registration_router)
 app.include_router(vectorworld_router)
+app.include_router(agent_runtime_router)
 
 
 # ---------------------------------------------------------
@@ -241,7 +245,7 @@ def post_record(item: RecordCreate):
 
 
 # ---------------------------------------------------------
-# AGENTS
+# AGENTS - LEGACY INTERFACE
 # ---------------------------------------------------------
 
 @app.get("/api/v1/agents")

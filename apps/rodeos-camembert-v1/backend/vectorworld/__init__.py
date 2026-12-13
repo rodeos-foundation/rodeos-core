@@ -13,6 +13,7 @@ from .evolution import (
 )
 
 from .temporal_history import TemporalHistory
+from .temporal_observation import TemporalObservation
 
 from .hypotheses import (
     HypothesisRegistry,
@@ -51,6 +52,7 @@ __all__ = [
     "WorldSnapshot",
     "EvolutionEvent",
     "TemporalHistory",
+    "TemporalObservation",
     "HypothesisRegistry",
     "Hypothesis",
     "HypothesisEvent",

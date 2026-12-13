@@ -260,6 +260,7 @@ VectorWorld currently contains several complementary layers:
 4. **Hypothesis Layer** - Maintains hypotheses, their statuses, and associated evolution events.
 5. **Experiment Layer** - Creates isolated experiments from historical world snapshots.
 6. **Comparison Layer** - Evaluates and compares completed experiments against a baseline using defined metrics.
+7. **Temporal Observation Layer** - Exposes structured, read-only observations derived from versioned world evolution history for use by agents.
 
 These layers are deliberately separated. Structural evolution of a world and reversible execution of the computational kernel are different operations. Restoring an earlier world version is a history operation; it does not imply that every structural mutation has a mathematical inverse.
 
@@ -309,6 +310,8 @@ The main modules include:
 - `hypothesis_evolution.py` - Hypothesis evolution management.
 - `experiments.py` - Experiment results, isolated experiment execution, and sandbox.
 - `comparison.py` - Metric definitions, metric values, experiment comparisons, and comparison engine.
+- `temporal_history.py` - Historical records and temporal queries over world evolution.
+- `temporal_observation.py` - Read-only structured observations of entity histories, neighborhoods, and world timelines.
 
 The public API is exposed through the package's `vectorworld/__init__.py`.
 
@@ -342,11 +345,44 @@ World creation currently integrates with existing RodeOS Assays and supports the
 
 VectorWorld is an independent RodeOS capability. It does not require a proprietary orchestration layer.
 
+
+### Agent Runtime
+
+RodeOS provides an Agent Runtime as the execution and management boundary for agents operating on RodeOS capabilities, including VectorWorld.
+
+The Camembert Dashboard is the single user-facing workspace for working with RodeOS and its agents. Users should not need a separate agent interface.
+
+The Agent Runtime currently provides:
+
+- Agent definitions and role configuration.
+- Agent instance registration.
+- Run creation and run-status inspection.
+- A local Ollama runtime for model-backed agent execution.
+- Run provenance, including model and execution metadata.
+
+Current API endpoints:
+
+- `GET /api/v1/agent-runtime/definitions`
+- `POST /api/v1/agent-runtime/definitions`
+- `GET /api/v1/agent-runtime/instances`
+- `POST /api/v1/agent-runtime/instances`
+- `POST /api/v1/agent-runtime/runs`
+- `GET /api/v1/agent-runtime/runs`
+- `GET /api/v1/agent-runtime/runs/{run_id}`
+
+The currently implemented execution target is `local_ollama`. The `external` and `managed_remote` runtime types are reserved for future implementations and do not yet provide remote execution.
+
+Models interact with VectorWorld through agents. The Agent Runtime is the abstraction boundary between model runtimes and RodeOS computational capabilities.
+
+Agent definitions and run history are currently held in process memory. Runs are synchronous, and persistent run storage, agent-to-agent coordination, cancellation, and remote execution remain future work.
+
+This Agent Runtime is separate from the legacy AMBER/DLC calibration service and does not replace or modify its calibration workflows.
+
 ### Current Validation Status
 
 At this development checkpoint:
 
-- The full backend test suite passes: **57 tests passed**.
+- The full backend test suite passes: **88 tests passed**.
 - Tests cover the computational foundation, runtime, world evolution, hypothesis management, experiment isolation, comparison logic, and API integration.
 - Experiment isolation and comparison have dedicated unit and integration tests.
 
@@ -365,6 +401,7 @@ The following capabilities remain future development work:
 - Deeper mathematical integration between the vector, relationship, and lattice layers.
 
 The current runtime uses process-local world sessions. In-memory state is not guaranteed to survive a backend restart.
+TemporalHistory and TemporalObservation provide access to recorded world evolution and structured historical observations, but they do not provide independent durable storage. Their data remains subject to the lifecycle of the in-memory world session.
 
 ### Long-Term Direction
 
