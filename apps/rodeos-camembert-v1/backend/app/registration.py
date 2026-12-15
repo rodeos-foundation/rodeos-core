@@ -1,7 +1,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import Any
 from uuid import uuid4
 
@@ -20,130 +19,66 @@ router = APIRouter(
 
 
 # ---------------------------------------------------------
-# REQUEST MODELS
+# REQUEST MODEL
 # ---------------------------------------------------------
 
 class RegistrationRequest(BaseModel):
     configuration_id: str | None = None
     genome: GenomeCreate
-    timeout_seconds: float = Field(default=60.0, ge=1.0, le=300.0)
+    timeout_seconds: float = Field(
+        default=60.0,
+        ge=1.0,
+        le=300.0,
+    )
 
 
 # ---------------------------------------------------------
-# CONFIGURATION VALIDATION
+# ACK VALIDATION
 # ---------------------------------------------------------
 
-def _compare_values(
-    expected: Any,
-    actual: Any,
-    path: str = "markers",
-    tolerance: float = 0.0001,
-) -> None:
-    """
-    Compare the requested marker configuration with the
-    configuration actually implemented by Unreal.
-
-    Numeric transform values are compared using a tolerance.
-    """
-
-    if isinstance(expected, dict):
-        if not isinstance(actual, dict):
-            raise ValueError(f"{path}: expected an object")
-
-        for key, expected_value in expected.items():
-            if key not in actual:
-                raise ValueError(f"{path}.{key}: missing from Unreal report")
-
-            _compare_values(
-                expected_value,
-                actual[key],
-                f"{path}.{key}",
-                tolerance,
-            )
-
-        return
-
-    if isinstance(expected, list):
-        if not isinstance(actual, list):
-            raise ValueError(f"{path}: expected an array")
-
-        if len(expected) != len(actual):
-            raise ValueError(
-                f"{path}: expected {len(expected)} items, "
-                f"received {len(actual)}"
-            )
-
-        for index, (expected_item, actual_item) in enumerate(
-            zip(expected, actual)
-        ):
-            _compare_values(
-                expected_item,
-                actual_item,
-                f"{path}[{index}]",
-                tolerance,
-            )
-
-        return
-
-    if isinstance(expected, (int, float)) and not isinstance(expected, bool):
-        if not isinstance(actual, (int, float)) or isinstance(actual, bool):
-            raise ValueError(f"{path}: expected a numeric value")
-
-        if not math.isclose(
-            float(expected),
-            float(actual),
-            rel_tol=0.0,
-            abs_tol=tolerance,
-        ):
-            raise ValueError(
-                f"{path}: expected {expected}, received {actual}"
-            )
-
-        return
-
-    if expected != actual:
-        raise ValueError(
-            f"{path}: expected {expected!r}, received {actual!r}"
-        )
-
-
-def validate_configuration_report(
-    expected_markers: list[dict[str, Any]],
-    report: dict[str, Any],
+def validate_marker_ack(
+    response: dict[str, Any],
     configuration_id: str,
+    marker_id: str,
+    index: int,
 ) -> None:
+    """
+    Validate the MARKER_ACK returned by Unreal.
 
-    if report.get("command") != "MARKER_CONFIGURATION_REPORT":
-        raise ValueError("Unexpected Unreal response command")
+    The WebSocket manager has already correlated the response
+    using request_id before returning it here.
+    """
 
-    if report.get("configuration_id") != configuration_id:
-        raise ValueError("Configuration ID mismatch")
-
-    if report.get("success") is not True:
+    if response.get("event") != "MARKER_ACK":
         raise ValueError(
-            report.get("detail", "Unreal rejected the configuration")
+            f"Unexpected Unreal response event: "
+            f"{response.get('event')!r}"
         )
 
-    actual_markers = report.get("markers")
+    if not response.get("request_id"):
+        raise ValueError("Unreal ACK is missing request_id")
 
-    if not isinstance(actual_markers, list):
-        raise ValueError("Unreal report does not contain a markers array")
+    if response.get("configuration_id") != configuration_id:
+        raise ValueError("Configuration ID mismatch in Unreal ACK")
 
-    if len(expected_markers) != 33:
+    if response.get("marker_id") != marker_id:
         raise ValueError(
-            f"Expected exactly 33 configured markers; "
-            f"received {len(expected_markers)}"
+            f"Marker ID mismatch: expected {marker_id}, "
+            f"received {response.get('marker_id')!r}"
         )
 
-    if len(actual_markers) != 33:
+    if response.get("index") != index:
         raise ValueError(
-            f"Unreal reported {len(actual_markers)} markers; expected 33"
+            f"Marker index mismatch for {marker_id}: "
+            f"expected {index}, received {response.get('index')!r}"
         )
 
-    try:
-        _compare_values(expected_markers, actual_markers)
-    except ValueError as exc:
-        raise ValueError(f"Configuration validation failed: {exc}") from exc
+    if response.get("success") is not True:
+        detail = response.get(
+            "detail",
+            "Unreal rejected the marker transform",
+        )
+        raise ValueError(str(detail))
 
 
 # ---------------------------------------------------------
@@ -158,81 +93,157 @@ async def register_calibration_genome(
     request: RegistrationRequest,
 ):
     """
-    Two-phase genome registration:
+    Sequential marker registration:
 
-    1. Send the requested marker configuration to Unreal.
-    2. Wait for Unreal's implementation report.
-    3. Validate the reported configuration.
-    4. Register the genome only after successful validation.
+    1. Generate a configuration ID.
+    2. Send 33 ADJUST_MARKER_TRANSFORM commands in index order.
+    3. Wait for and validate each MARKER_ACK.
+    4. Stop immediately on failure.
+    5. Register the genome only after all 33 ACKs succeed.
     """
 
-    configuration_id = request.configuration_id or str(uuid4())
+    configuration_id = (
+        request.configuration_id or str(uuid4())
+    )
 
     genome_data = request.genome.model_dump(mode="json")
+    markers = genome_data["markers"]
 
-    expected_markers = genome_data.get("markers", [])
-
-    if len(expected_markers) != 33:
+    if len(markers) != 33:
         raise HTTPException(
             status_code=422,
             detail="A calibration genome must contain exactly 33 markers.",
         )
 
-    command = {
-        "command": "APPLY_MARKER_CONFIGURATION",
-        "configuration_id": configuration_id,
-        "data": {
-            "calibration_id": genome_data["calibration_id"],
-            "generation": genome_data["generation"],
-            "population_index": genome_data["population_index"],
-            "parent_ids": genome_data.get("parent_ids", []),
-            "markers": expected_markers,
-        },
-    }
+    # Sort explicitly by marker ID so Unreal receives indices 0–32.
+    markers = sorted(
+        markers,
+        key=lambda marker: marker["marker_id"],
+    )
 
-    try:
-        report = await unreal_manager.request_from_unreal(
-            command,
-            timeout_seconds=request.timeout_seconds,
+    acknowledged_markers: list[str] = []
+
+    # -----------------------------------------------------
+    # Apply all 33 marker transforms sequentially
+    # -----------------------------------------------------
+
+    for expected_index, marker in enumerate(markers):
+
+        marker_id = marker["marker_id"]
+
+        try:
+            marker_index = int(marker_id.split("_")[1])
+        except (IndexError, ValueError):
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid marker ID: {marker_id}",
+            )
+
+        if marker_index != expected_index:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "message": "Marker ordering or indexing is invalid.",
+                    "marker_id": marker_id,
+                    "expected_index": expected_index,
+                    "actual_index": marker_index,
+                },
+            )
+
+        command = {
+            "command": "ADJUST_MARKER_TRANSFORM",
+            "configuration_id": configuration_id,
+            "marker_id": marker_id,
+            "index": marker_index,
+            "location": marker["location"],
+            "rotation": marker["rotation"],
+        }
+
+        # Send one command and wait for its matching request_id ACK.
+        try:
+            response = await unreal_manager.request_from_unreal(
+                command,
+                timeout_seconds=request.timeout_seconds,
+            )
+
+        except HTTPException as exc:
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail={
+                    "status": "marker_application_failed",
+                    "configuration_id": configuration_id,
+                    "failed_marker": marker_id,
+                    "index": marker_index,
+                    "acknowledged_markers": acknowledged_markers,
+                    "genome_registered": False,
+                    "reason": exc.detail,
+                },
+            ) from exc
+
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "status": "marker_application_failed",
+                    "configuration_id": configuration_id,
+                    "failed_marker": marker_id,
+                    "index": marker_index,
+                    "acknowledged_markers": acknowledged_markers,
+                    "genome_registered": False,
+                    "reason": str(exc),
+                },
+            ) from exc
+
+        # Validate the response before sending the next marker.
+        try:
+            validate_marker_ack(
+                response=response,
+                configuration_id=configuration_id,
+                marker_id=marker_id,
+                index=marker_index,
+            )
+
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "status": "marker_ack_rejected",
+                    "configuration_id": configuration_id,
+                    "failed_marker": marker_id,
+                    "index": marker_index,
+                    "acknowledged_markers": acknowledged_markers,
+                    "genome_registered": False,
+                    "reason": str(exc),
+                    "unreal_response": response,
+                },
+            ) from exc
+
+        acknowledged_markers.append(marker_id)
+
+    # -----------------------------------------------------
+    # All 33 markers acknowledged successfully
+    # -----------------------------------------------------
+
+    if len(acknowledged_markers) != 33:
+        raise HTTPException(
+            status_code=409,
+            detail="Not all 33 marker transforms were acknowledged.",
         )
+
+    # Register only after all 33 successful acknowledgements.
+    try:
+        registered_genome = register_genome(request.genome)
 
     except HTTPException:
         raise
 
     except Exception as exc:
         raise HTTPException(
-            status_code=502,
-            detail=f"Unreal configuration request failed: {exc}",
-        ) from exc
-
-    try:
-        validate_configuration_report(
-            expected_markers=expected_markers,
-            report=report,
-            configuration_id=configuration_id,
-        )
-
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "status": "configuration_rejected",
-                "configuration_id": configuration_id,
-                "reason": str(exc),
-                "genome_registered": False,
-            },
-        ) from exc
-
-    # Registration happens only after Unreal's report
-    # has passed validation.
-
-    try:
-        registered_genome = register_genome(request.genome)
-
-    except Exception as exc:
-        raise HTTPException(
             status_code=500,
-            detail=f"Validated configuration could not be registered: {exc}",
+            detail=(
+                "All Unreal marker transforms succeeded, "
+                f"but genome registration failed: {exc}"
+            ),
         ) from exc
 
     return {
@@ -240,4 +251,6 @@ async def register_calibration_genome(
         "configuration_id": configuration_id,
         "genome": registered_genome,
         "unreal_configuration_validated": True,
+        "acknowledged_marker_count": len(acknowledged_markers),
+        "acknowledged_markers": acknowledged_markers,
     }
